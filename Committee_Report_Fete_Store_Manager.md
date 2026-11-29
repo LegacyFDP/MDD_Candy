@@ -1,6 +1,6 @@
-# Fete Store Manager — Report to the Board
+# Fete Store Manager — Report to the Committee
 
-**Date:** 11 November 2026
+**Date:** 29 November 2026
 **Prepared by:** Tim Mills
 **Live address:** https://fete.oxongroup.co.uk
 
@@ -10,7 +10,7 @@
 
 Fete Store Manager is a web application built for the charity. It keeps track of the equipment we hold in storage and the fete events where that equipment is used. It replaces an earlier version built on a paid low-code platform (Retool). The new version runs on our own server and does not depend on that platform.
 
-Development ran from July to November 2026. The system is live and contains our current data. It is fit for use by a trusted internal team. Before it is used more widely, some security improvements are needed (see Section 6).
+Development ran from July to November 2026. The system is live and contains our current data. Key security and operational improvements have been implemented in late November 2026: server-side sign-in sessions with role enforcement, a Superuser role for sensitive operations, automated daily backups with off-site storage to Dropbox, and a production update process with a maintenance page. The system is fit for use by a trusted internal team; remaining risks are noted in Section 6.
 
 ## 2. Purpose and users
 
@@ -25,7 +25,8 @@ It is used by charity staff and volunteers. Each person in the system has one or
 
 | Role | Can log in? | Purpose |
 |---|---|---|
-| Admin | Yes | Full management of equipment, events, people and locations |
+| Superuser | Yes | Full access plus: views/restores archived stores and events, permanently deletes stores, manages own account protection. Granted via command line only. |
+| Admin | Yes | Full management of equipment, events, people and locations (cannot see/edit/delete Superuser) |
 | Store Keeper | Yes | Books equipment out and receives it back |
 | User | Yes | Views stock and records what goes out and comes back |
 | Volunteer | No | Appears on event rotas (for example Lead Volunteer, Helper, Putting Up, Taking Down, Transport, Stall Holder) |
@@ -67,7 +68,7 @@ It is used by charity staff and volunteers. Each person in the system has one or
 | Domain `oxongroup.co.uk` | Web address of the app | Annual domain fee |
 | Caddy web server | Serves the app securely, with free automatic HTTPS certificates | Free (open source) |
 | SQLite database | Stores all data in a single file on the server | Free (open source) |
-| Dropbox (planned) | Off-site copies of backups | Free or existing account |
+| Dropbox | Off-site copies of automated daily backups (configured) | Free or existing account |
 
 ### Building the software
 
@@ -93,23 +94,26 @@ It is used by charity staff and volunteers. Each person in the system has one or
 | September 2026 | Volunteer management and rota; one combined People list; event contacts; new login page |
 | October 2026 | Real data loaded; rota export to Excel; security updates to supporting software |
 | Late October – November 2026 | The database was restructured to make it more reliable. The system was tidied up before deployment. |
+| Late November 2026 | **Security:** Server-side sign-in sessions with role enforcement; new Superuser role for sensitive operations (archived data, permanent deletions). PINs now hashed. **Operations:** Automated daily SQLite backups with integrity checks, 30-day retention, and Dropbox upload. Production update script preserves live database, shows maintenance page during updates. Runbook documented. Volunteer shifts now editable/deletable. |
 
 There have been 145 recorded changes over about four months, all by one developer.
 
 ## 6. Risks and recommendations
 
-The system works well for its current purpose. The board should be aware of these points:
+The system works well for its current purpose. The committee should be aware of these points:
 
-| # | Issue | Risk | Recommendation | Priority |
-|---|---|---|---|---|
-| 1 | Login PINs are stored without encryption, and the server does not check who is making each request | Someone with access to the server or the code could read the PINs. A technically skilled person could get round the role checks. | Store PINs in encrypted form (hashing) and add proper login sessions on the server | **High**, especially if access is widened beyond the core team |
-| 2 | A demonstration login and copies of the database are stored in the code repository | Personal data, such as names and contact details of volunteers, could be exposed if the repository is shared | Remove the data files from the repository, make sure it is private, and change any PINs that may have been exposed | **High** |
-| 3 | Backups are run by hand and stored on the same server | Data could be lost if the server fails | Automate a daily backup and send copies off-site (for example to Dropbox, which is already planned) | **Medium** |
-| 4 | Only one person knows how the system works | The system is hard to maintain if that person is unavailable | Keep the deployment and user guides up to date, and brief a second person | **Medium** |
-| 5 | Personal data about volunteers and contacts is held | GDPR obligations apply | Record the system in the charity's data-protection register and agree how long data is kept | **Medium** |
+| # | Issue | Status | Risk | Recommendation | Priority |
+|---|---|---|---|---|---|
+| 1 | Login PINs stored without encryption; no server-side request verification | **Resolved** (Nov 2026) | Someone with access to the server or the code could read the PINs. A technically skilled person could get round the role checks. | **Done:** PINs now hashed; server-side sessions with role enforcement on every request; Superuser role protects sensitive operations. | — |
+| 2 | Demonstration login and database copies in code repository | **Open** | Personal data (names, contact details of volunteers) could be exposed if the repository is shared | Remove data files from the repository, ensure it is private, and change any PINs that may have been exposed | **High** |
+| 3 | Backups run manually, stored on same server | **Resolved** (Nov 2026) | Data could be lost if the server fails | **Done:** Automated daily SQLite backup with integrity checks, 30-day retention, Dropbox upload configured. | — |
+| 4 | Only one person knows how the system works | **Open** | The system is hard to maintain if that person is unavailable | Keep deployment and user guides up to date (DEPLOY.md, RUNBOOK-production-update.md now exist), and brief a second person | **Medium** |
+| 5 | Personal data about volunteers and contacts held | **Open** | GDPR obligations apply | Record the system in the charity's data-protection register and agree how long data is kept | **Medium** |
 
-## 7. Decisions requested from the board
+## 7. Decisions requested from the committee
 
 1. **Note** that Fete Store Manager is live and in use.
-2. **Approve** the security improvements in items 1 and 2 above before access is extended beyond the core team.
-3. **Approve** the ongoing hosting and domain costs, and agree a backup arrangement.
+2. **Note** that the critical security improvements (items 1 and 3) have been implemented: PINs are now hashed with server-side sessions, and automated daily backups with Dropbox upload are running.
+3. **Approve** remediation of item 2 (remove demo data from repository) before access is extended beyond the core team.
+4. **Approve** the ongoing hosting and domain costs.
+5. **Agree** a plan to brief a second person on system maintenance (item 4) and to register the system for GDPR compliance (item 5).
